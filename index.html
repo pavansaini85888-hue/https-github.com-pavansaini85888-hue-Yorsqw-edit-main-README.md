@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List Application</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .container { max-width: 600px; margin: 20px auto; }
+        h1 { text-align: center; }
+        input[type="text"] { width: calc(100% - 100px); padding: 10px; }
+        button { padding: 10px; }
+        ul { list-style-type: none; padding: 0; }
+        li { display: flex; justify-content: space-between; align-items: center; padding: 10px; border: 1px solid #ddd; margin-top: 5px; }
+        .complete { text-decoration: line-through; color: gray; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>To-Do List</h1>
+        <input type="text" id="todo-input" placeholder="Add a new task...">
+        <button id="add-btn">Add</button>
+        <ul id="todo-list"></ul>
+    </div>
+    <script>
+        // Load tasks from local storage
+        const todoList = JSON.parse(localStorage.getItem('todos')) || [];
+        const todoListElement = document.getElementById('todo-list');
+        const todoInput = document.getElementById('todo-input');
+
+        // Function to render the tasks
+        const renderTasks = () => {
+            todoListElement.innerHTML = '';
+            todoList.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.textContent = task.text;
+                if (task.completed) li.classList.add('complete');
+
+                const completeBtn = document.createElement('button');
+                completeBtn.textContent = task.completed ? 'Undo' : 'Complete';
+                completeBtn.onclick = () => toggleComplete(index);
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.textContent = 'Delete';
+                deleteBtn.onclick = () => deleteTask(index);
+
+                li.appendChild(completeBtn);
+                li.appendChild(deleteBtn);
+                todoListElement.appendChild(li);
+            });
+        };
+
+        // Function to add a task
+        const addTask = () => {
+            const taskText = todoInput.value;
+            if (taskText) {
+                todoList.push({ text: taskText, completed: false });
+                todoInput.value = '';
+                saveTasks();
+                renderTasks();
+            }
+        };
+
+        // Function to toggle task completion
+        const toggleComplete = (index) => {
+            todoList[index].completed = !todoList[index].completed;
+            saveTasks();
+            renderTasks();
+        };
+
+        // Function to delete a task
+        const deleteTask = (index) => {
+            todoList.splice(index, 1);
+            saveTasks();
+            renderTasks();
+        };
+
+        // Function to save tasks to local storage
+        const saveTasks = () => {
+            localStorage.setItem('todos', JSON.stringify(todoList));
+        };
+
+        document.getElementById('add-btn').addEventListener('click', addTask);
+        renderTasks();
+    </script>
+</body>
+</html>
